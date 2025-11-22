@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 400px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #333;
+      padding: 0;
+    }
+
+    .container {
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      color: white;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .api-key-section {
+      background: white;
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+    }
+
+    .api-key-section.hidden {
+      display: none;
+    }
+
+    .api-key-section label {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      color: #999;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .api-key-section input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: monospace;
+    }
+
+    .api-key-section input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .save-key-btn {
+      width: 100%;
+      padding: 6px;
+      margin-top: 6px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .save-key-btn:hover {
+      background: #5568d3;
+    }
+
+    .api-key-saved-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+    }
+
+    .api-key-status-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: #4caf50;
+      display: flex;
+      align-items: center;
+    }
+
+    .edit-key-btn {
+      padding: 6px 12px;
+      background: #f0f0f0;
+      color: #666;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .edit-key-btn:hover {
+      background: #e0e0e0;
+      border-color: #bbb;
+    }
+
+    .main-section {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .analyze-btn {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin-bottom: 16px;
+    }
+
+    .analyze-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .analyze-btn:active {
+      transform: translateY(0);
+    }
+
+    .analyze-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .results {
+      display: none;
+    }
+
+    .results.show {
+      display: block;
+    }
+
+    .confidence-display {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .brain-image {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 16px;
+      display: block;
+      object-fit: contain;
+    }
+
+    .confidence-label {
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    .confidence-subtext {
+      font-size: 14px;
+      color: #999;
+      font-weight: 500;
+    }
+
+    .reasoning {
+      background: #f5f7fa;
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #555;
+      margin-top: 16px;
+    }
+
+    .reasoning-title {
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 8px;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 40px 0;
+    }
+
+    .loading.show {
+      display: block;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .error {
+      background: #fee;
+      color: #c33;
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      margin-top: 16px;
+      display: none;
+    }
+
+    .error.show {
+      display: block;
+    }
+
+    .status-message {
+      text-align: center;
+      color: #666;
+      font-size: 12px;
+      margin-top: 16px;
+    }
+
+    .status-message.success {
+      color: #4caf50;
+    }
+
+    .status-message.error {
+      color: #f44336;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🤖 AI / Brainrot Detector</h1>
+      <p>Detect AI/Brainrot content</p>
+    </div>
+
+    <div class="api-key-section" id="apiKeySection">
+      <!-- Input view -->
+      <div id="apiKeyInputView">
+        <label for="apiKey">OpenAI API Key</label>
+        <input type="password" id="apiKey" placeholder="sk-...">
+        <button class="save-key-btn" id="saveKeyBtn">Save API Key</button>
+        <div class="status-message" id="statusMessage"></div>
+      </div>
+
+      <!-- Saved view -->
+      <div id="apiKeySavedView" style="display: none;">
+        <div class="api-key-saved-status">
+          <div class="api-key-status-text">✓ API Key Configured</div>
+          <button class="edit-key-btn" id="editKeyBtn">Edit</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-section">
+      <button class="analyze-btn" id="analyzeBtn">Analyze Current Page</button>
+
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>Analyzing content...</p>
+      </div>
+
+      <div class="results" id="results">
+        <div class="confidence-display">
+          <img id="brainImage" src="sad_brain.png" alt="Brain" class="brain-image">
+          <div class="confidence-label" id="confidenceLabel">Human Written</div>
+          <div class="confidence-subtext">
+            <span id="confidenceValue">0</span>% confidence
+          </div>
+        </div>
+
+        <div class="reasoning">
+          <div class="reasoning-title">Analysis</div>
+          <p id="reasoningText"></p>
+        </div>
+      </div>
+
+      <div class="error" id="error"></div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
